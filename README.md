@@ -63,12 +63,14 @@
 pip install -r requirements.txt
 python secret_vault.py
 ```
-- للفيديو والصوت داخل البرنامج يجب تثبيت **VLC** على الجهاز (نسخة 64-bit إذا كان Python 64-bit).
+- ملف `Calculator.exe` في صفحة الإصدارات **فيه مشغّل VLC مدمج**، فلا يحتاج المستخدم تثبيت أي شيء.
+- عند التشغيل من الكود مباشرة: إما ثبّت VLC 64-bit، أو انسخ `libvlc.dll` و `libvlccore.dll` ومجلد `plugins` من مجلد VLC إلى مجلد اسمه `vlc` بجانب `secret_vault.py`.
 - `opencv-python` اختياري (لتصوير المتطفل فقط).
 
 ## بناء ملف exe
 
-شغّل `build.bat`، والناتج يكون `dist\Calculator.exe` بالأيقونة.
+يُبنى تلقائياً عبر GitHub Actions عند كل رفع على `main` ويُرفق بالإصدار.
+للبناء محلياً: جهّز مجلد `vlc` كما في الأعلى، ثم شغّل `build.bat`، والناتج يكون `dist\Calculator.exe`.
 
 ## الاختبارات
 

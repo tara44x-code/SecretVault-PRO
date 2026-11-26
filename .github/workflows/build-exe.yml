@@ -26,8 +26,27 @@ jobs:
           python -m pip install --upgrade pip
           pip install customtkinter Pillow cryptography tkinterdnd2 python-vlc opencv-python-headless pyinstaller pytest
 
+      - name: Install VLC (to bundle its engine inside the exe)
+        run: choco install vlc -y --no-progress
+
+      - name: Copy VLC engine (libvlc + plugins, without unneeded modules)
+        shell: pwsh
+        run: |
+          $src = "C:\Program Files\VideoLAN\VLC"
+          New-Item -ItemType Directory -Force vlc | Out-Null
+          Copy-Item "$src\libvlc.dll","$src\libvlccore.dll" vlc\
+          Copy-Item "$src\plugins" vlc\plugins -Recurse
+          foreach ($d in "gui","lua","services_discovery","stream_out","access_output","control","visualization","video_splitter","mux") {
+            Remove-Item "vlc\plugins\$d" -Recurse -Force -ErrorAction SilentlyContinue
+          }
+          if (Test-Path "$src\vlc-cache-gen.exe") { & "$src\vlc-cache-gen.exe" "vlc\plugins" }
+          "{0:N1} MB" -f ((Get-ChildItem vlc -Recurse | Measure-Object Length -Sum).Sum / 1MB)
+
       - name: Tests
         run: pytest -q
+
+      - name: Check bundled VLC loads
+        run: python -c "import secret_vault as s; assert s.VLC_AVAILABLE, 'vlc missing'; i = s.vlc.Instance('--quiet'); assert i is not None, 'libvlc failed'; p = i.media_player_new(); print('VLC OK', s.vlc.libvlc_get_version())"
 
       - name: Import check (catches missing modules on Windows)
         run: python -c "import secret_vault; print('import OK')"
@@ -38,6 +57,7 @@ jobs:
           --name Calculator
           --icon assets/calc.ico
           --add-data "assets;assets"
+          --add-data "vlc;vlc"
           --collect-data customtkinter
           --collect-all tkinterdnd2
           secret_vault.py

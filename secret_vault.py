@@ -27,6 +27,26 @@ try:
 except Exception:
     DND_AVAILABLE = False
 
+def _use_bundled_vlc():
+    """استخدام نسخة VLC المضمّنة داخل البرنامج، فلا يحتاج المستخدم تثبيت VLC."""
+    base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+    vlc_dir = os.path.join(base, "vlc")
+    lib = os.path.join(vlc_dir, "libvlc.dll")
+    if os.name != "nt" or not os.path.exists(lib):
+        return
+    plugins = os.path.join(vlc_dir, "plugins")
+    os.environ["PYTHON_VLC_LIB_PATH"] = lib
+    os.environ["PYTHON_VLC_MODULE_PATH"] = plugins
+    os.environ["VLC_PLUGIN_PATH"] = plugins
+    os.environ["PATH"] = vlc_dir + os.pathsep + os.environ.get("PATH", "")
+    try:
+        os.add_dll_directory(vlc_dir)
+    except Exception:
+        pass
+
+
+_use_bundled_vlc()
+
 try:
     import vlc
     VLC_AVAILABLE = True
