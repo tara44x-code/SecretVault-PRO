@@ -105,7 +105,8 @@ def category_for(filename: str) -> str:
 
 
 def safe_filename(name: str) -> str:
-    name = os.path.basename(name.replace("\\", "/")) or "file"
+    # لا نستخدم os.path.basename: في ويندوز يعتبر "a:" اسم قرص
+    name = name.replace("\\", "/").rsplit("/", 1)[-1] or "file"
     cleaned = "".join("_" if (c in _WIN_RESERVED or ord(c) < 32) else c for c in name).strip(" .")
     return cleaned or "file"
 
@@ -258,6 +259,12 @@ def wipe_temp(data_dir: str) -> int:
     for root, _dirs, files in os.walk(tmp):
         for f in files:
             wipe_file(os.path.join(root, f))
+    if os.name == "nt":
+        try:
+            import ctypes
+            ctypes.windll.kernel32.SetFileAttributesW(tmp, 0x80)  # إزالة "مخفي/نظام" قبل الحذف
+        except Exception:
+            pass
     shutil.rmtree(tmp, ignore_errors=True)
     remaining = 0
     if os.path.isdir(tmp):
