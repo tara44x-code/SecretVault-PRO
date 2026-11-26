@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+.pytest_cache/
+.venv/
+venv/
+# بيانات V7 القديمة (غير مشفّرة) لا تُرفع أبداً
+config.json
+intruders_log.txt
+Vault_Data_Master/
+Vault_Data_Assistant/

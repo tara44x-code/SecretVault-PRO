@@ -1,0 +1,7 @@
+customtkinter>=5.2
+Pillow>=10.0
+cryptography>=42.0
+tkinterdnd2>=0.4
+python-vlc>=3.0
+# اختياري: لتصوير المتطفل بالكاميرا
+opencv-python>=4.8
